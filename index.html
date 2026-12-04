@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Sema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nocturnal, tender, a little mischievous; a gift that respects her brain
+   IDEA: an old terminal in a dark bedroom at 3am, with a drum machine hidden behind the last lock
+   PICTURE: the terminal itself, then the step sequencer, glowing in oxblood and bone
+   COLOUR and TYPE: near black, bone white, oxblood accent, dusty violet support; blackletter title, Plex Mono for the machine, Plex Sans for words
+   LAYOUT: one narrow column like a bedside screen; terminal first, drums unlock below, the letter last */
+:root{color-scheme:dark;--bg:#0b0a0d;--panel:#131116;--line:#2a2530;--ink:#e9e4dc;--dim:#9a929f;--blood:#a3253a;--bloodlo:#5a1420;--vio:#8a7bb0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:clamp(28px,6vw,64px);padding-bottom:18px;position:relative}
+.top h1{font:400 clamp(56px,13vw,104px)/1 "UnifrakturMaguntia",serif;margin:0;letter-spacing:.01em;color:var(--ink);text-shadow:0 0 30px rgba(163,37,58,.35)}
+.top p{margin:10px 0 0;color:var(--dim);max-width:46ch}
+.locks{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;align-items:center;font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.lk{width:30px;height:30px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;transition:.4s}
+.lk svg{width:15px;height:15px}
+.lk.open{border-color:var(--blood);background:var(--bloodlo);color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(20px,5vw,56px);align-items:center}
+.shrine{position:relative;justify-self:center;width:min(300px,78vw);padding:18px 0 26px}
+.arch{position:relative;aspect-ratio:4/5;border-radius:50% 50% 14px 14px/38% 38% 14px 14px;padding:7px;background:linear-gradient(160deg,var(--blood),#2a0a12 55%,var(--vio));animation:bob 3.2s cubic-bezier(.45,0,.3,1.4) infinite;box-shadow:0 0 50px rgba(163,37,58,.45);transform-origin:50% 100%}
+.arch::before{content:"";position:absolute;inset:-12px;border:1px solid rgba(233,228,220,.18);border-radius:inherit}
+.arch img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50% 50% 9px 9px/38% 38% 9px 9px;filter:contrast(1.08) saturate(.92)}
+.arch::after{content:"";position:absolute;inset:7px;border-radius:50% 50% 9px 9px/38% 38% 9px 9px;background:radial-gradient(120% 70% at 50% 110%,rgba(11,10,13,.75),transparent 60%);pointer-events:none}
+.tag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%) rotate(-3deg);background:var(--ink);color:#0b0a0d;font:400 22px/1 "UnifrakturMaguntia",serif;padding:7px 16px;border-radius:4px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:sway 3.2s ease-in-out infinite}
+.bat{position:absolute;width:46px;fill:#d8d0c4;opacity:.85;animation:flap .35s ease-in-out infinite alternate,drift 7s ease-in-out infinite}
+.bat.b1{top:2%;left:-6%}.bat.b2{top:22%;right:-8%;width:32px;animation-delay:.1s,-3s}
+.moon{position:absolute;right:-4%;bottom:12%;width:56px;opacity:.9;animation:drift 9s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg) scale(1)}45%{transform:translateY(-14px) rotate(1.2deg) scale(1.015)}55%{transform:translateY(-14px) rotate(1.2deg) scale(1.015)}}
+@keyframes sway{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(2deg) translateY(-4px)}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.45)}}
+@keyframes drift{0%,100%{translate:0 0}50%{translate:10px -12px}}
+@media(max-width:600px){.top{grid-template-columns:1fr}.shrine{order:-1}}
+</style>
+<header class="top wrap">
+  <div>
+    <h1>Sema</h1>
+    <p>Your birthday present is two days late. In fairness, it was encrypted. Five locks stand between you and it.</p>
+    <div class="locks" id="locks" aria-label="Locks opened"></div>
+  </div>
+  <figure class="shrine" aria-label="Sema as a vampire on Halloween">
+    <svg class="bat b1" viewBox="0 0 64 32" aria-hidden="true"><path d="M32 10c2-4 4-5 4-5l1 4c3-1 4 0 4 0s4-6 12-7c-3 3-3 7-2 9 3-2 7-1 9 1-5 0-8 3-9 7-3-3-7-3-10-1-2-3-6-3-9 2-3-5-7-5-9-2-3-2-7-2-10 1-1-4-4-7-9-7 2-2 6-3 9-1 1-2 1-6-2-9 8 1 12 7 12 7s1-1 4 0l1-4s2 1 4 5z"/></svg>
+    <svg class="bat b2" viewBox="0 0 64 32" aria-hidden="true"><path d="M32 10c2-4 4-5 4-5l1 4c3-1 4 0 4 0s4-6 12-7c-3 3-3 7-2 9 3-2 7-1 9 1-5 0-8 3-9 7-3-3-7-3-10-1-2-3-6-3-9 2-3-5-7-5-9-2-3-2-7-2-10 1-1-4-4-7-9-7 2-2 6-3 9-1 1-2 1-6-2-9 8 1 12 7 12 7s1-1 4 0l1-4s2 1 4 5z"/></svg>
+    <div class="arch"><img src="img/sema.jpg" alt="Sema in vampire makeup, looking up at the camera"></div>
+    <svg class="moon" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><radialGradient id="g" cx="40%" cy="38%"><stop offset="0" stop-color="#efe8dc"/><stop offset="1" stop-color="#8d8478"/></radialGradient></defs>
+      <path d="M64 16a44 44 0 1 0 40 62A38 38 0 1 1 64 16z" fill="url(#g)"/>
+    </svg>
+    <span class="tag">the birthday vampire</span>
+  </figure>
+</header>
+
+<style>
+.term{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 80px rgba(163,37,58,.06)}
+.term::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.bar i{width:10px;height:10px;border-radius:50%;background:#2c2731}.bar i:first-child{background:var(--blood)}
+.bar span{margin-left:auto}
+#log{height:min(58vh,460px);overflow-y:auto;padding:16px 16px 6px;font:14.5px/1.6 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln{min-height:1.6em}.ln.me{color:var(--vio)}.ln.ok{color:#d9a3ad}.ln.bad{color:var(--dim)}.ln.h{color:var(--ink);font-weight:600;margin-top:10px}.ln.dim{color:var(--dim)}
+.code{margin:8px 0;padding:12px 14px;border-left:2px solid var(--blood);background:#0e0d11;border-radius:0 8px 8px 0;color:#e9e4dc;overflow-x:auto;white-space:pre}
+.code .k{color:#c9798a}.code .s{color:#b7c49a}.code .n{color:#d6b77f}.code .c{color:#6f6876}
+form.in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+form.in label{font:15px "IBM Plex Mono",monospace;color:var(--blood)}
+form.in input{flex:1;background:transparent;border:0;color:var(--ink);font:16px "IBM Plex Mono",monospace;padding:10px 4px;outline:none}
+.btn{background:#1c1920;border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:44px;font:14px "IBM Plex Mono",monospace}
+.btn:hover{border-color:var(--vio)}
+.btn.red{background:var(--blood);border-color:var(--blood);color:#fff}
+.note{font-size:13px;color:var(--dim);margin:10px 2px 0}
+</style>
+<main class="wrap">
+  <section class="term" aria-label="Terminal">
+    <div class="bar"><i></i><i></i><i></i><span>sema@3am:~</span></div>
+    <div id="log" aria-live="polite"></div>
+    <form class="in" id="form" autocomplete="off">
+      <label for="cmd">&gt;</label>
+      <input id="cmd" placeholder="type here" autocapitalize="off" spellcheck="false">
+      <button type="button" class="btn" id="hintBtn">hint</button>
+      <button class="btn red" type="submit">enter</button>
+    </form>
+  </section>
+  <p class="note">Every puzzle is a tiny bit of Python. You don't need to run anything, just read it and type what it prints. Stuck? Type <b>hint</b>.</p>
+</main>
+
+<style>
+.drums{margin-top:44px}
+.drums h2,.letter h2{font:400 clamp(34px,7vw,52px)/1.05 "UnifrakturMaguntia",serif;margin:0 0 10px}
+.lesson{color:var(--dim);max-width:62ch;margin:0 0 6px}
+.lesson b{color:var(--ink);font-weight:500}
+.seq{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.row .nm{font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.cells{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1/1.25;border-radius:6px;border:1px solid #2a2530;background:#19161c;padding:0;position:relative;min-height:30px;transition:background .12s,transform .08s}
+.cell:nth-child(4n+1){background:#201c24}
+.cell.ghost{border:1.5px dashed #7a2a38}
+.noghost .cell.ghost{border:1px solid #2a2530}
+.cell.on{background:var(--ink);border-color:var(--ink)}
+.cell.on.wrong{background:#6d6573;border-color:#6d6573}
+.cell.now{box-shadow:0 0 0 2px var(--vio)}
+.cell.hit{transform:scale(.92)}
+.count .cells span{font:12px "IBM Plex Mono",monospace;color:var(--dim);text-align:center}
+.count .cells span.b{color:var(--ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ctrl .st{font:13px "IBM Plex Mono",monospace;color:var(--dim);margin-left:auto}
+.tempo{display:flex;align-items:center;gap:8px;font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.tempo input{accent-color:var(--blood);width:110px}
+@media(max-width:600px){
+  .row{grid-template-columns:1fr;gap:4px}
+  .cells{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .ctrl .st{margin-left:0;width:100%}
+}
+</style>
+<section class="drums wrap" id="drums" hidden>
+  <h2>Lock five: the beat</h2>
+  <p class="lesson">The last lock isn't code. It's a slow trip-hop beat, the kind under Portishead and Tosca, and it's the first beat most drummers learn. The 16 boxes are one bar. Count it out loud: <b>1 e &amp; a, 2 e &amp; a, 3 e &amp; a, 4 e &amp; a</b>.</p>
+  <p class="lesson"><b>Hi-hat</b> ticks on every number and every "&amp;". <b>Snare</b> cracks on 2 and 4, which is where your head nods. <b>Kick</b> lands on 1 and on the "&amp;" of 3, and that late kick is what makes it lazy and heavy. The dashed boxes show where each hit goes. Tap them in, press play, and nod along.</p>
+  <div class="seq" id="seq">
+    <div class="row count"><span class="nm">count</span><div class="cells" id="countRow"></div></div>
+    <div class="row"><span class="nm">hi-hat</span><div class="cells" data-i="hat"></div></div>
+    <div class="row"><span class="nm">snare</span><div class="cells" data-i="snare"></div></div>
+    <div class="row"><span class="nm">kick</span><div class="cells" data-i="kick"></div></div>
+    <div class="ctrl">
+      <button class="btn red" id="play">play</button>
+      <button class="btn" id="ghostBtn">hide the guide</button>
+      <button class="btn" id="clr">clear</button>
+      <label class="tempo">tempo <input type="range" id="bpm" min="60" max="120" value="90"><span id="bpmV">90</span></label>
+      <span class="st" id="st"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+.letter{margin:48px auto 0;padding-bottom:20px}
+.paper{background:linear-gradient(180deg,#16131a,#100e13);border:1px solid var(--line);border-radius:12px;padding:clamp(20px,5vw,40px);font-size:17px;line-height:1.75;white-space:pre-wrap;max-width:62ch;box-shadow:0 0 0 1px rgba(163,37,58,.15),0 30px 80px rgba(163,37,58,.12)}
+.after{color:var(--dim);font-size:14px;margin-top:14px;max-width:62ch}
+footer{padding:40px 0 60px;color:#5d5663;font-size:13px}
+footer button{background:none;border:0;color:#7a7280;text-decoration:underline;padding:10px 0;min-height:44px}
+</style>
+<section class="letter wrap" id="letter" hidden>
+  <h2>Unlocked</h2>
+  <div class="paper" id="paper"></div>
+  <p class="after">The drum machine is yours now. Leave the beat playing, move one kick somewhere new, and see what changes. That's how every drummer started.</p>
+</section>
+<style>
+.mem{margin-top:56px}
+.mem h2{font:400 clamp(34px,7vw,52px)/1.05 "UnifrakturMaguntia",serif;margin:0 0 6px}
+.mem .sub{color:var(--dim);margin:0 0 18px;max-width:60ch}
+.reel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-color:var(--bloodlo) transparent}
+.reel figure{flex:0 0 min(260px,70vw);margin:0;scroll-snap-align:start;background:#efe9df;padding:10px 10px 0;border-radius:3px;transform:rotate(var(--r));box-shadow:0 14px 30px rgba(0,0,0,.55);transition:transform .25s}
+.reel figure:hover{transform:rotate(0) translateY(-6px)}
+.reel img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.reel figcaption{color:#2a2228;font-size:14px;line-height:1.35;padding:9px 2px 12px;min-height:58px}
+.nav{display:flex;gap:10px;margin-top:4px}
+.hw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center;margin-top:52px}
+.hw img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);animation:bob 4.5s cubic-bezier(.45,0,.3,1.4) infinite}
+.hw h3{font:400 clamp(28px,5vw,40px)/1.1 "UnifrakturMaguntia",serif;margin:0 0 10px}
+.hw p{color:var(--dim);margin:0}
+@media(max-width:600px){.hw{grid-template-columns:1fr}}
+</style>
+<section class="mem wrap" id="mem" hidden>
+  <h2>Evidence of a good time</h2>
+  <p class="sub">The listening session at Fabrica Third Space, one day before this page existed. A wall of records, a lamp shaped like a mushroom, and a card that told us to make it a ritual. We took that personally.</p>
+  <div class="reel" id="reel">
+    <figure style="--r:-2deg"><img src="img/sip.jpg" alt="Sema sipping a red drink in front of the record wall"><figcaption>Sema, mid-sip, refusing to look at the camera. Iconic.</figcaption></figure>
+    <figure style="--r:1.5deg"><img src="img/toast.jpg" alt="A red drink raised in front of the record wall"><figcaption>A toast to the album, the room, and the birthday girl.</figcaption></figure>
+    <figure style="--r:-1deg"><img src="img/dip.jpg" alt="Sema dipping food under a brass lamp"><figcaption>Black nails, brass lamp, zero hesitation.</figcaption></figure>
+    <figure style="--r:2deg"><img src="img/table.jpg" alt="The table from above with plates and drinks"><figcaption>The table after we were done with it.</figcaption></figure>
+    <figure style="--r:-1.5deg"><img src="img/card.jpg" alt="Listening Sessions card that says make it a ritual"><figcaption>Make it a ritual. Same time next year?</figcaption></figure>
+  </div>
+  <div class="nav"><button class="btn" id="prev" aria-label="Previous photo">&larr;</button><button class="btn" id="next" aria-label="Next photo">&rarr;</button></div>
+
+  <div class="hw">
+    <img src="img/ink.jpg" alt="Two hands side by side with drawn-on Halloween tattoos, one reading MEOW">
+    <div>
+      <h3>Halloween, a vampire and a catwoman</h3>
+      <p>The night you showed up with blood on your chin and I showed up with whiskers. Temporary tattoos, permanent evidence.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">made at 3am, for Sema · <button id="reset">start over</button></footer>
+
+<script>
+{
+/* ======= Edit your message here ======= */
+const MESSAGE = `Sema,
+
+Happy birthday. Yes, two days late. In my defense, it was encrypted.
+
+A year ago that code would have looked like noise to you. Today you read it like lyrics. And you just played a beat with your own hands, which is pretty good for someone who "can't play the drums."
+
+But honestly, the code was never the impressive part. You are. You're one of the kindest and most considerate people I know. You notice things other people walk past, and you care about getting them right. And your brain, Sema. I love how you think. You take an ordinary question and pull on it until something deep and strange falls out, and you never settle for the easy answer when a truer one is out there. Talking to you makes me think better. That's a rare thing to give someone, and you give it without even trying.
+
+I hope this year gives you conversations that run way too long, ideas that keep you up at 3am in the best way, and songs you find before anyone else does. May the best of your past be the worst of your future.
+
+You better start learning drums.
+
+Tinsae`;
+/* ===================================== */
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const log = $('#log'), inp = $('#cmd');
+let stage = 0;
+try { stage = +localStorage.getItem('sema-stage') || 0; } catch (e) {}
+const save = () => { try { localStorage.setItem('sema-stage', stage); } catch (e) {} };
+
+const P = [
+  { title: 'lock 01 / 05 :: side A, track 1',
+    intro: ['a band from Bristol got stuck in the tape machine backwards.', 'what does this print?'],
+    code: 'band = <s>"daehsitrop"</s>\n<k>print</k>(band[::-<n>1</n>])',
+    ans: ['portishead'],
+    hint: 'band[::-1] reads the string from the last letter to the first. read "daehsitrop" right to left.',
+    ok: 'correct. Dummy came out in 1994 and it still sounds like 3am.' },
+  { title: 'lock 02 / 05 :: the tempo',
+    intro: ['every trip-hop record lives at one tempo. this loop finds it.', 'what number gets printed?'],
+    code: 'bpm = <n>60</n>\n<k>for</k> artist <k>in</k> [<s>"Tosca"</s>, <s>"Kid Loco"</s>, <s>"Sneaker Pimps"</s>]:\n    bpm = bpm + <n>10</n>\n<k>print</k>(bpm)',
+    ans: ['90'],
+    hint: 'the loop runs once per artist in the list. three artists, +10 each time, starting from 60.',
+    ok: 'correct. 90 beats per minute. remember it, you will play at that speed later.' },
+  { title: 'lock 03 / 05 :: it is late',
+    intro: ['the classic 3am decision tree.', 'what does this print?'],
+    code: 'hour = <n>3</n>\nsleeping = <k>False</k>\n\n<k>if</k> hour < <n>5</n> <k>and not</k> sleeping:\n    <k>print</k>(<s>"boards of canada"</s>)\n<k>else</k>:\n    <k>print</k>(<s>"go to bed, sema"</s>)',
+    ans: ['boards of canada'],
+    hint: 'check both sides. is 3 < 5? is "not False" true? if both are true, the first print runs.',
+    ok: 'correct. bad for sleep, great for Roygbiv.' },
+  { title: 'lock 04 / 05 :: warming up',
+    intro: ['a function that only knows two sounds.', 'what does this print?'],
+    code: '<k>def</k> beat(n):\n    <k>return</k> <s>"boom tss "</s> * n\n\n<k>print</k>(beat(<n>2</n>))',
+    ans: ['boom tss boom tss'],
+    hint: 'multiplying a string by 2 repeats it twice. so "boom tss " * 2 is ...',
+    ok: 'correct. boom is the kick drum, tss is the snare. you just wrote a drum beat in Python.' }
+];
+
+const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+let q = Promise.resolve();
+const queue = fn => (q = q.then(fn));
+function line(t, c) {
+  const d = document.createElement('div');
+  d.className = 'ln ' + (c || ''); d.textContent = t;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function codeBlock(html) {
+  const d = document.createElement('div'); d.className = 'code';
+  d.innerHTML = html.replace(/<(\/?)([ksnc])>/g, (m, sl, t) => sl ? '</span>' : `<span class="${t}">`);
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+const say = (arr, gap = 260) => queue(async () => { for (const [t, c] of arr) { line(t, c); await wait(gap); } });
+
+function locks() {
+  const pad = o => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="${o ? 'M5 7V5a3 3 0 0 1 6 0' : 'M5 7V5a3 3 0 0 1 6 0v2'}" ${o ? 'transform="translate(3 -1)"' : ''}/></svg>`;
+  const n = Math.max(0, stage - 1);
+  $('#locks').innerHTML = [0,1,2,3,4].map(i => `<span class="lk ${i < n ? 'open' : ''}">${pad(i < n)}</span>`).join('') + `<span>&nbsp;${n} of 5 open</span>`;
+}
+
+function puzzle(i) {
+  const p = P[i];
+  queue(async () => {
+    line(p.title, 'h'); await wait(200);
+    for (const t of p.intro) { line(t); await wait(220); }
+    codeBlock(p.code);
+  });
+}
+const norm = s => s.toLowerCase().replace(/["'`()]/g, '').replace(/\s+/g, ' ').trim();
+
+function boot() {
+  if (stage === 0) {
+    say([['SEMA.OS v19.0  (birthday build, slightly late)', 'dim'], ['', ''], ['booting ... ok', 'dim'], ['loading gift ... encrypted', 'dim'], ['', ''], ['hi Sema.', ''], ['your present is locked behind 5 locks.', ''], ['4 of them are tiny Python puzzles. the last one is a drum beat.', ''], ['no experience needed for either. promise.', ''], ['', ''], ['type start and press enter.', 'h']], 300);
+  } else if (stage <= 4) {
+    say([['welcome back, Sema. picking up where you left off.', 'dim']]);
+    puzzle(stage - 1);
+  } else {
+    say([['welcome back. the code locks are open.', 'dim'], ['the beat is waiting below.', '']]);
+  }
+}
+
+function solved() {
+  const p = P[stage - 1];
+  say([[p.ok, 'ok'], ['', '']]);
+  stage++; save(); locks();
+  if (stage <= 4) puzzle(stage - 1);
+  else queue(async () => {
+    line('4 locks down. one left, and it is not code.', 'h'); await wait(500);
+    line('scroll down. the last lock opens with a beat.', '');
+    showDrums(true);
+  });
+}
+
+function handle(raw) {
+  const v = norm(raw);
+  line('> ' + raw, 'me');
+  if (!v) { if (stage === 0) start(); return; }
+  if (v === 'help') return say([['commands: start, hint, clear, whoami', 'dim'], ['to answer a puzzle, just type what the code prints.', 'dim']], 80);
+  if (v === 'clear') { log.textContent = ''; return; }
+  if (v === 'whoami') return say([['sema. obviously.', 'ok']]);
+  if (v.startsWith('sudo')) return say([['nice try. this machine only obeys the birthday girl, and even then, only after the puzzles.', 'dim']]);
+  if (v === 'ls') return say([['gift.txt (encrypted)   drums/ (locked)   regrets/ (empty)', 'dim']]);
+  if (v === 'hint') return hint();
+  if (stage === 0) { if (v === 'start' || v === 'yes') start(); else say([['type start to begin.', 'dim']]); return; }
+  if (stage <= 4) {
+    if (P[stage - 1].ans.includes(v)) solved();
+    else say([[['not quite. read it one line at a time.', 'close, but no. try tracing it slowly.', 'nope. type hint if you want a nudge.'][Math.floor(Math.random() * 3)], 'bad']]);
+    return;
+  }
+  say([['the code part is done. the last lock is the drum machine below.', 'dim']]);
+  showDrums(true);
+}
+function start() { stage = 1; save(); locks(); puzzle(0); }
+function hint() {
+  if (stage === 0) return say([['just type start. that one is free.', 'dim']]);
+  if (stage <= 4) return say([['hint: ' + P[stage - 1].hint, 'dim']]);
+  say([['for the beat: fill in every dashed box, then press play.', 'dim']]);
+}
+
+$('#form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; handle(v); });
+$('#hintBtn').addEventListener('click', () => { line('> hint', 'me'); hint(); inp.focus(); });
+
+/* ---------- drums ---------- */
+const INS = ['hat', 'snare', 'kick'];
+const TARGET = { hat: [0,2,4,6,8,10,12,14], snare: [4,12], kick: [0,10] };
+const pat = { hat: new Set(), snare: new Set(), kick: new Set() };
+const COUNT = ['1','e','&','a','2','e','&','a','3','e','&','a','4','e','&','a'];
+$('#countRow').innerHTML = COUNT.map((c, i) => `<span class="${i % 4 ? '' : 'b'}">${c}</span>`).join('');
+for (const el of document.querySelectorAll('.cells[data-i]')) {
+  const ins = el.dataset.i;
+  el.innerHTML = Array.from({ length: 16 }, (_, i) =>
+    `<button class="cell ${TARGET[ins].includes(i) ? 'ghost' : ''}" data-s="${i}" aria-label="${ins} step ${i + 1}" aria-pressed="false"></button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.cell'); if (!b) return;
+    const s = +b.dataset.s;
+    pat[ins].has(s) ? pat[ins].delete(s) : (pat[ins].add(s), hit(ins, ctx() && ac.currentTime));
+    paint(); check();
+  });
+}
+function paint() {
+  for (const ins of INS) for (const b of document.querySelectorAll(`.cells[data-i="${ins}"] .cell`)) {
+    const s = +b.dataset.s, on = pat[ins].has(s);
+    b.classList.toggle('on', on);
+    b.classList.toggle('wrong', on && !TARGET[ins].includes(s));
+    b.setAttribute('aria-pressed', on);
+  }
+}
+function check() {
+  let good = 0, extra = 0, total = 0;
+  for (const ins of INS) { total += TARGET[ins].length; for (const s of pat[ins]) TARGET[ins].includes(s) ? good++ : extra++; }
+  const done = good === total && extra === 0;
+  $('#st').textContent = stage >= 6 ? 'unlocked. it is yours now.' : done ? 'that is the beat.' : `${good} of ${total} hits in place${extra ? `, ${extra} extra` : ''}`;
+  if (done && stage === 5) {
+    stage = 6; save(); locks();
+    if (!playing) toggle();
+    setTimeout(showLetter, RM ? 0 : (60 / bpm) * 4 * 1000 * 1.5);
+  }
+}
+
+let ac = null, master = null, noise = null;
+function ctx() {
+  if (ac) return true;
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  } catch (e) { return false; }
+}
+function nz(t, f, type, g0, dur) {
+  const s = ac.createBufferSource(); s.buffer = noise;
+  const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f;
+  const g = ac.createGain(); g.gain.setValueAtTime(g0, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(fl).connect(g).connect(master); s.start(t); s.stop(t + dur + 0.02);
+}
+function hit(ins, t) {
+  if (!ac) return; if (ac.state === 'suspended') ac.resume();
+  t = Math.max(t || 0, ac.currentTime);
+  if (ins === 'kick') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.5);
+  } else if (ins === 'snare') {
+    nz(t, 1200, 'highpass', 0.55, 0.2);
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 185;
+    g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 0.12);
+  } else nz(t, 7500, 'highpass', 0.22, 0.05);
+}
+
+let playing = false, step = 0, nextT = 0, timer = null, bpm = 90;
+const cellsAt = s => document.querySelectorAll(`.cell[data-s="${s}"]`);
+function sched() {
+  while (nextT < ac.currentTime + 0.12) {
+    const s = step, t = nextT;
+    for (const ins of INS) if (pat[ins].has(s)) hit(ins, t);
+    setTimeout(() => {
+      document.querySelectorAll('.cell.now').forEach(c => c.classList.remove('now', 'hit'));
+      if (!playing) return;
+      cellsAt(s).forEach(c => { c.classList.add('now'); if (c.classList.contains('on')) c.classList.add('hit'); });
+    }, Math.max(0, (t - ac.currentTime) * 1000));
+    nextT += 60 / bpm / 4; step = (step + 1) % 16;
+  }
+}
+function toggle() {
+  if (!ctx()) { $('#st').textContent = 'this browser blocked audio, but the beat still counts.'; return; }
+  if (ac.state === 'suspended') ac.resume();
+  playing = !playing;
+  $('#play').textContent = playing ? 'stop' : 'play';
+  if (playing) { step = 0; nextT = ac.currentTime + 0.05; timer = setInterval(sched, 25); }
+  else { clearInterval(timer); document.querySelectorAll('.cell.now').forEach(c => c.classList.remove('now', 'hit')); }
+}
+$('#play').addEventListener('click', toggle);
+$('#clr').addEventListener('click', () => { INS.forEach(i => pat[i].clear()); paint(); check(); });
+$('#ghostBtn').addEventListener('click', e => {
+  const off = $('#seq').classList.toggle('noghost');
+  e.target.textContent = off ? 'show the guide' : 'hide the guide';
+});
+$('#bpm').addEventListener('input', e => { bpm = +e.target.value; $('#bpmV').textContent = bpm; });
+
+function showDrums(scroll) {
+  const d = $('#drums'); const was = d.hidden; d.hidden = false; check();
+  if (scroll && was) setTimeout(() => d.scrollIntoView({ block: 'start' }), RM ? 0 : 600);
+}
+async function showLetter() {
+  const L = $('#letter'), p = $('#paper');
+  if (!L.hidden) return;
+  L.hidden = false; $('#mem').hidden = false; p.textContent = '';
+  L.scrollIntoView({ block: 'start' });
+  if (RM) { p.textContent = MESSAGE; return; }
+  for (const ch of MESSAGE) { p.textContent += ch; await new Promise(r => setTimeout(r, ch === '\n' ? 140 : 22)); }
+}
+
+$('#reset').addEventListener('click', () => {
+  stage = 0; save(); locks(); log.textContent = ''; q = Promise.resolve();
+  $('#drums').hidden = true; $('#letter').hidden = true; $('#mem').hidden = true;
+  INS.forEach(i => pat[i].clear()); paint(); if (playing) toggle();
+  scrollTo(0, 0); boot();
+});
+
+const reel = $('#reel');
+const slide = d => reel.scrollBy({ left: d * (reel.firstElementChild.offsetWidth + 14), behavior: RM ? 'auto' : 'smooth' });
+$('#prev').addEventListener('click', () => slide(-1));
+$('#next').addEventListener('click', () => slide(1));
+reel.tabIndex = 0;
+reel.addEventListener('keydown', e => { if (e.key === 'ArrowRight') slide(1); if (e.key === 'ArrowLeft') slide(-1); });
+
+locks(); boot();
+if (stage >= 5) showDrums(false);
+if (stage >= 6) { INS.forEach(i => TARGET[i].forEach(s => pat[i].add(s))); paint(); check(); $('#letter').hidden = false; $('#mem').hidden = false; $('#paper').textContent = MESSAGE; }
+}
+</script>
+</body>
+</html>
